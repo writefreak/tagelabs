@@ -4,6 +4,7 @@ import type { Variants } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { supabase } from "@/app/lib/supabase";
+import Image from "next/image";
 
 type Project = {
   id: string;
@@ -57,10 +58,17 @@ function ProjectCard({
 }) {
   const inner = (
     <article className="group relative overflow-hidden rounded-2xl aspect-[2/3] w-full">
-      <img
+      {/* <img
         src={imageSrc}
         alt={project.title}
         className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+      /> */}
+      <Image
+        src={imageSrc}
+        alt={project.title}
+        fill
+        sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
