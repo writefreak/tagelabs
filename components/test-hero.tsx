@@ -23,7 +23,7 @@ const HEADLINE_LETTERS = HEADLINE_WORDS.reduce<
   return [...acc, { word, start }];
 }, []);
 
-const PARAGRAPH_DELAY = 1.8;
+// const PARAGRAPH_DELAY = 1.8;
 const BUTTON_DELAY = 2.1;
 
 const container = {
@@ -151,7 +151,8 @@ export default function TestHero() {
                         }}
                         transition={{
                           duration: 0.5,
-                          delay: 0.3 + (start + i) * 0.035,
+                          // delay: 0.3 + (start + i) * 0.035,
+                          delay: 0.1 + (start + i) * 0.015,
                           times: [0, 0.5, 0.7, 1],
                         }}
                       >
@@ -163,14 +164,13 @@ export default function TestHero() {
                 </Fragment>
               ))}
             </h1>
-
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0.01, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.7,
-                delay: PARAGRAPH_DELAY,
-                ease: luxuryEase,
+                delay: 0.6,
+                duration: 0.75,
+                ease: [0.16, 1, 0.3, 1],
               }}
               className="max-w-sm text-left font-sans text-sm leading-relaxed text-neutral-600"
             >
@@ -208,7 +208,7 @@ export default function TestHero() {
           <motion.video
             variants={videoInnerZoom}
             src="/typev.mp4"
-            poster="/typev.mp4"
+            poster="/typev.png"
             autoPlay
             muted
             loop
