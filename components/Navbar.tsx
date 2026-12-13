@@ -86,10 +86,10 @@ export default function Navbar() {
       <div className="absolute top-0 left-0 right-0 z-[60] flex items-center justify-between px-4 pt-5 md:px-14 md:pt-7 2xl:px-24">
         <Link
           href="/"
-          className={`h-12 w-32 md:h-14 md:w-36 ${pathname === "/blogs" ? "hidden" : "block"}`}
+          className={`h-20 w-full md:h-[94px] md:w-full ${pathname === "/blogs" ? "hidden" : "block"}`}
         >
           <img
-            src="/tagelabslogo.png"
+            src="/tagelabs logo.png"
             alt="TageLabs"
             className="h-full w-auto object-contain"
           />
@@ -104,7 +104,7 @@ export default function Navbar() {
             aria-expanded={open}
             onClick={() => setOpen(true)}
             whileTap={{ scale: 0.95 }}
-            className="group flex h-10 w-10 md:h-12 md:w-12 items-center justify-center text-navy transition-colors duration-200 hover:text-blue"
+            className={`group flex h-10 w-10 md:h-12 md:w-12 items-center justify-center  transition-colors duration-200 hover:text-blue ${pathname === "/blogs" ? "text-white" : "text-navy"}`}
           >
             <span className="flex w-6 flex-col items-end gap-[7px]">
               <span className="h-[2px] w-full rounded-full bg-current" />
