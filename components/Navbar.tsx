@@ -86,7 +86,7 @@ export default function Navbar() {
       <div className="absolute top-0 left-0 right-0 z-[60] flex items-center justify-between px-4 pt-5 md:px-14 md:pt-7 2xl:px-24">
         <Link
           href="/"
-          className={`h-20 w-full md:h-[94px] md:w-full ${pathname === "/blogs" ? "hidden" : "block"}`}
+          className={`h-16 w-full md:w-full ${pathname === "/blogs" ? "hidden" : "block"}`}
         >
           <img
             src="/tagelabs logo.png"
