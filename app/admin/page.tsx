@@ -6,36 +6,51 @@ import {
   FolderKanban,
   Newspaper,
   Users,
-  ChevronRight,
-  TrendingUp,
   UserStar,
-  Sparkles,
-  type LucideIcon,
+  Image as ImageIcon,
+  CheckCircle2,
+  Clock,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  type LucideIcon,
 } from "lucide-react";
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  LabelList,
 } from "recharts";
 
 type Project = {
   id: string;
   title: string;
   category: string;
+  description?: string | null;
+  tags?: string[] | null;
+  live_url?: string | null;
   status: "Published" | "Draft";
   image_url?: string | null;
   created_at: string;
 };
 
-type ChartPoint = {
+type MonthlyPoint = {
   month: string;
   Total: number;
   Published: number;
+};
+
+type CategoryBreakdown = {
+  category: string;
+  count: number;
 };
 
 type StatCard = {
@@ -46,213 +61,83 @@ type StatCard = {
   icon: LucideIcon;
 };
 
-const CHART_SERIES = [
-  {
-    key: "Total",
-    label: "Total Projects",
-    color: "#2563EB",
-    gradId: "colorTotal",
-  },
-  {
-    key: "Published",
-    label: "Published",
-    color: "#10B981",
-    gradId: "colorPublished",
-  },
-] as const;
-
+const BRAND_BLUE = "var(--blue)";
+const BRAND_BLUE_SOFT = "rgba(74, 143, 226, 0.2)";
+const NAVY_HEX = "var(--navy)";
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const PAGE_SIZE = 5;
 
-function formatShortDate(iso: string, includeYear = false) {
+function formatShortDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    ...(includeYear ? { year: "numeric" } : {}),
   });
 }
 
-function buildChartData(projects: Project[]): ChartPoint[] {
-  const monthsMap = new Map<string, ChartPoint>();
+function buildMonthlyData(projects: Project[]): MonthlyPoint[] {
+  const map = new Map<string, MonthlyPoint>();
   const now = new Date();
 
-  for (let i = 5; i >= 0; i--) {
+  for (let i = 6; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const key = `${d.getFullYear()}-${d.getMonth()}`;
-    const month = d.toLocaleDateString("en-US", { month: "short" });
-    monthsMap.set(key, { month, Total: 0, Published: 0 });
+    const month = d.toLocaleDateString("en-US", { weekday: "short" });
+    map.set(key, { month, Total: 0, Published: 0 });
   }
 
-  for (const project of projects) {
-    const d = new Date(project.created_at);
+  for (const p of projects) {
+    const d = new Date(p.created_at);
     const key = `${d.getFullYear()}-${d.getMonth()}`;
-    const current = monthsMap.get(key);
-    if (!current) continue;
-    current.Total += 1;
-    if (project.status === "Published") current.Published += 1;
+    const entry = map.get(key);
+    if (!entry) continue;
+    entry.Total += 1;
+    if (p.status === "Published") entry.Published += 1;
   }
 
-  return Array.from(monthsMap.values());
+  return Array.from(map.values());
+}
+
+function buildCategoryData(projects: Project[]): CategoryBreakdown[] {
+  const map = new Map<string, number>();
+  for (const p of projects) {
+    const key = p.category || "Uncategorized";
+    map.set(key, (map.get(key) ?? 0) + 1);
+  }
+  return Array.from(map.entries())
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
 }
 
 function DashboardSkeleton() {
   return (
     <div className="font-body min-h-screen px-2 md:px-0 animate-pulse">
-      <div className="mb-4 sm:mb-6 md:mb-4 px-1 sm:px-0">
-        <div className="h-7 sm:h-8 md:h-9 w-40 rounded-lg bg-navy/10" />
-        <div className="h-4 w-64 rounded-md bg-navy/5 mt-2" />
+      <div className="mb-5">
+        <div className="h-7 w-36 rounded-md bg-navy/10" />
+        <div className="h-3.5 w-64 rounded-md bg-navy/5 mt-2" />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-2 pb-5 md:pb-7">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-navy/[0.07]"
+            className="bg-white rounded-2xl p-4 border border-navy/[0.08]"
           >
-            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-navy/10 mb-2 sm:mb-3" />
-            <div className="h-7 sm:h-8 md:h-8 w-14 rounded-md bg-navy/10" />
-            <div className="h-3.5 w-24 rounded-md bg-navy/5 mt-2" />
+            <div className="h-3.5 w-24 rounded bg-navy/10 mb-3" />
+            <div className="h-7 w-16 rounded bg-navy/10 mb-2" />
+            <div className="h-3 w-20 rounded bg-navy/5" />
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl sm:rounded-2xl p-4 border border-navy/10 mb-6 sm:mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <div className="h-4 w-44 rounded-md bg-navy/10" />
-            <div className="h-3 w-56 rounded-md bg-navy/5 mt-1.5" />
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="h-3 w-20 rounded-md bg-navy/10" />
-            <div className="h-3 w-16 rounded-md bg-navy/10" />
-          </div>
-        </div>
-        <div className="w-full h-[220px] sm:h-[280px] rounded-xl bg-navy/[0.05]" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-navy/[0.08] h-[300px]" />
+        <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-navy/[0.08] h-[300px]" />
       </div>
 
-      <div className="pt-4">
-        <div className="flex items-center justify-between mb-3 sm:mb-5">
-          <div>
-            <div className="h-4 w-32 rounded-md bg-navy/10" />
-            <div className="h-3 w-44 rounded-md bg-navy/5 mt-1.5" />
-          </div>
-          <div className="h-3.5 w-16 rounded-md bg-navy/10" />
-        </div>
-
-        <div className="flex flex-col gap-2 sm:gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-navy/5 bg-white"
-            >
-              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-md sm:rounded-lg bg-navy/10 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <div className="h-3.5 w-40 rounded-md bg-navy/10" />
-                <div className="h-3 w-24 rounded-md bg-navy/5 mt-1.5" />
-              </div>
-              <div className="flex flex-col items-end gap-1.5 shrink-0">
-                <div className="h-5 w-16 rounded-full bg-navy/10" />
-                <div className="h-3 w-10 rounded-md bg-navy/5" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ProjectsChart({ projects }: { projects: Project[] }) {
-  const chartData = useMemo(() => buildChartData(projects), [projects]);
-
-  return (
-    <div className="bg-white rounded-xl sm:rounded-2xl p-4 border border-navy/10 shadow-2xs mb-6 sm:mb-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div>
-          <h3 className="font-display font-semibold text-sm sm:text-base text-navy flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-blue shrink-0" />
-            Project Growth & Velocity
-          </h3>
-          <p className="text-[11px] sm:text-xs text-navy/40 mt-0.5">
-            Real-time project additions over the last 6 months
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-medium text-navy/60">
-          {CHART_SERIES.map(({ key, label, color }) => (
-            <div key={key} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full inline-block"
-                style={{ backgroundColor: color }}
-              />
-              <span>{label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="w-full h-[220px] sm:h-[280px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={chartData}
-            margin={{ top: 10, right: 10, left: -25, bottom: 0 }}
-          >
-            <defs>
-              {CHART_SERIES.map(({ gradId, color }) => (
-                <linearGradient
-                  key={gradId}
-                  id={gradId}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop offset="5%" stopColor={color} stopOpacity={0.35} />
-                  <stop offset="95%" stopColor={color} stopOpacity={0.0} />
-                </linearGradient>
-              ))}
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="#0B192C"
-              strokeOpacity={0.06}
-            />
-            <XAxis
-              dataKey="month"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "#0B192C", fontSize: 11, opacity: 0.5 }}
-              dy={6}
-            />
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "#0B192C", fontSize: 11, opacity: 0.5 }}
-              allowDecimals={false}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#0B192C",
-                borderColor: "#0B192C",
-                borderRadius: "8px",
-                color: "#fff",
-                fontSize: "11px",
-              }}
-              itemStyle={{ color: "#fff" }}
-            />
-            {CHART_SERIES.map(({ key, color, gradId }) => (
-              <Area
-                key={key}
-                type="monotone"
-                dataKey={key}
-                stroke={color}
-                strokeWidth={2}
-                fillOpacity={1}
-                fill={`url(#${gradId})`}
-              />
-            ))}
-          </AreaChart>
-        </ResponsiveContainer>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-navy/[0.08] h-[250px]" />
+        <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-navy/[0.08] h-[250px]" />
       </div>
     </div>
   );
@@ -264,6 +149,7 @@ export default function AdminDashboard() {
   const [recentReviewsCount, setRecentReviewsCount] = useState(0);
   const [userCount, setUserCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -279,7 +165,9 @@ export default function AdminDashboard() {
       ] = await Promise.all([
         supabase
           .from("projects")
-          .select("id, title, category, status, image_url, created_at")
+          .select(
+            "id, title, category, description, tags, live_url, status, image_url, created_at",
+          )
           .order("created_at", { ascending: false }),
         supabase.from("blog_posts").select("*", { count: "exact", head: true }),
         supabase
@@ -304,154 +192,482 @@ export default function AdminDashboard() {
     };
   }, []);
 
-  const publishedProjects = useMemo(
+  const publishedCount = useMemo(
     () => projects.filter((p) => p.status === "Published").length,
     [projects],
+  );
+  const draftCount = projects.length - publishedCount;
+  const publishRate =
+    projects.length > 0
+      ? Math.round((publishedCount / projects.length) * 100)
+      : 0;
+
+  const totalPages = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedProjects = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return projects.slice(start, start + PAGE_SIZE);
+  }, [projects, safePage]);
+  const desktopProjects = useMemo(
+    () => projects.slice(0, PAGE_SIZE),
+    [projects],
+  );
+
+  const monthlyData = useMemo(() => buildMonthlyData(projects), [projects]);
+  const categoryData = useMemo(() => buildCategoryData(projects), [projects]);
+  const maxCategoryCount = Math.max(1, ...categoryData.map((c) => c.count));
+
+  const ringData = useMemo(
+    () => [
+      { name: "Published", value: publishedCount || 1, color: BRAND_BLUE },
+      { name: "Draft", value: draftCount, color: BRAND_BLUE_SOFT },
+    ],
+    [publishedCount, draftCount],
   );
 
   const stats: StatCard[] = [
     {
-      label: "Total Projects",
+      label: "Total projects",
       value: projects.length,
-      change: `${publishedProjects} published`,
+      change: `${publishRate}% published`,
       href: "/admin/projects",
       icon: FolderKanban,
     },
     {
-      label: "Total Blogs",
+      label: "Total blogs",
       value: blogCount,
-      change: "All time posts",
+      change: "All-time posts",
       href: "/admin/blog",
       icon: Newspaper,
     },
     {
-      label: "Recent Reviews",
+      label: "Total reviews",
       value: recentReviewsCount,
       change: "Last 30 days",
       href: "/admin/reviews",
       icon: UserStar,
     },
     {
-      label: "Admin Users",
+      label: "Admin users",
       value: userCount,
-      change: "Registered admins",
+      change: "Registered seats",
       href: "/admin/users",
       icon: Users,
     },
   ];
-
-  const recentProjects = projects.slice(0, 6);
 
   if (loading) {
     return <DashboardSkeleton />;
   }
 
   return (
-    <div className="font-body min-h-screen px-2 md:px-0">
-      <div className="mb-4 sm:mb-6 md:mb-4 px-1 sm:px-0">
-        <h2 className="font-display font-bold text-xl sm:text-2xl md:text-3xl text-navy">
-          Dashboard
+    <div className="font-body min-h-screen  text-navy">
+      {/* Header */}
+      <div className="mb-5">
+        <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy tracking-tight">
+          Overview
         </h2>
-        <p className="text-navy/50 text-xs sm:text-sm mt-0.5">
-          Here&apos;s what&apos;s happening with TageLabs today.
+        <p className="text-navy/45 text-xs mt-0.5">
+          Monitoring {projects.length} projects across TageLabs
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-2 pb-5 md:pb-7">
-        {stats.map(({ label, value, href, icon: Icon }) => (
+      {/* Top KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-1 md:gap-2 mb-5">
+        {stats.map(({ label, value, change, href, icon: Icon }) => (
           <Link
             key={label}
             href={href}
-            className="bg-white shadow-sm rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-navy/[0.07] shadow-2xs hover:shadow-md transition-all duration-200 block"
+            className="bg-white rounded-2xl p-4 sm:p-5 border border-navy/[0.08] hover:border-[var(--blue)]/50 transition-colors block"
           >
-            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue/10 text-blue flex items-center justify-center mb-2 sm:mb-3">
-              <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-medium text-navy/60">{label}</span>
+              <span className="w-7 h-7 rounded-lg bg-blue/15 text-blue flex items-center justify-center">
+                <Icon className="w-3.5 h-3.5" />
+              </span>
             </div>
-            <p className="font-display font-bold text-xl sm:text-2xl md:text-[32px] text-navy leading-none">
+            <p className="font-display font-semibold text-2xl sm:text-[28px] text-[var(--navy)] leading-none tabular-nums">
               {value}
             </p>
-            <p className="text-navy/60 text-[11px] sm:text-[13px] font-medium mt-1.5 truncate">
-              {label}
-            </p>
+            <p className="text-[11px] text-blue font-medium mt-2">{change}</p>
           </Link>
         ))}
       </div>
 
-      <ProjectsChart projects={projects} />
-
-      <div className="pt-4">
-        <div className="flex items-center justify-between mb-3 sm:mb-5">
-          <div>
-            <h3 className="font-display font-semibold text-sm sm:text-base text-navy">
-              Recent Projects
+      {/* Row 1: Column Chart + Donut Health */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+        {/* Project Trend */}
+        <div className="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-[var(--navy)]/[0.08]">
+          <div className="mb-1">
+            <h3 className="font-display font-semibold text-sm text-[var(--navy)]">
+              Project trend
             </h3>
-            <p className="text-[10px] sm:text-xs text-navy/40">
-              Portfolio builds and updates
+            <p className="text-[11px] text-[var(--navy)]/45">
+              Additions vs published across recent periods
             </p>
           </div>
-          <Link
-            href="/admin/projects"
-            className="text-xs flex items-center gap-1 text-blue font-medium hover:underline shrink-0"
-          >
-            View all
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          <p className="font-display font-semibold text-2xl text-[var(--navy)] tabular-nums mt-2">
+            {projects.length}{" "}
+            <span className="text-xs font-normal text-[var(--navy)]/45">
+              total builds
+            </span>
+          </p>
+
+          <div className="w-full h-[210px] mt-3">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={monthlyData}
+                margin={{ top: 18, right: 8, left: -24, bottom: 0 }}
+                barGap={-24}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke={NAVY_HEX}
+                  strokeOpacity={0.07}
+                />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: NAVY_HEX, fontSize: 11, opacity: 0.55 }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                  tick={{ fill: NAVY_HEX, fontSize: 11, opacity: 0.45 }}
+                />
+                <Tooltip
+                  cursor={{ fill: "rgba(74, 143, 226, 0.08)" }}
+                  contentStyle={{
+                    backgroundColor: NAVY_HEX,
+                    border: "none",
+                    borderRadius: "10px",
+                    color: "#fff",
+                    fontSize: "11px",
+                  }}
+                />
+                <Bar
+                  dataKey="Total"
+                  fill={BRAND_BLUE_SOFT}
+                  radius={[8, 8, 8, 8]}
+                  barSize={24}
+                >
+                  <LabelList
+                    dataKey="Total"
+                    position="top"
+                    fill={BRAND_BLUE}
+                    fontSize={10}
+                    fontWeight={600}
+                  />
+                </Bar>
+                <Bar
+                  dataKey="Published"
+                  fill={BRAND_BLUE}
+                  radius={[8, 8, 8, 8]}
+                  barSize={24}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          {recentProjects.map((project) => {
-            const isPublished = project.status === "Published";
-            return (
-              <div
-                key={project.id}
-                className="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-navy/5 hover:border-navy/15 bg-white transition-all duration-200"
-              >
-                <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-md sm:rounded-lg overflow-hidden bg-navy/5 shrink-0 flex items-center justify-center">
-                  {project.image_url ? (
-                    <img
-                      src={project.image_url}
-                      alt={project.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-blue/10 text-blue flex items-center justify-center">
-                      <Sparkles className="w-4 h-4" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0 pr-1">
-                  <p className="text-xs sm:text-[13px] font-semibold text-navy truncate leading-snug">
-                    {project.title}
-                  </p>
-                  <p className="text-[10px] sm:text-[11px] text-navy/40 mt-0.5 truncate">
-                    {project.category}
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-end gap-0.5 shrink-0">
-                  <span
-                    className={`text-[9px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                      isPublished
-                        ? "bg-emerald-50 text-emerald-600 border border-emerald-200/50"
-                        : "bg-red-50 text-red-500 border border-red-200/50"
-                    }`}
-                  >
-                    {project.status}
-                  </span>
-                  <span className="text-[9px] sm:text-[11px] text-navy/35">
-                    {formatShortDate(project.created_at)}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-
-          {recentProjects.length === 0 && (
-            <p className="text-xs sm:text-sm text-navy/35 text-center py-6">
-              No projects added yet.
+        {/* Publish Health Donut */}
+        <div className="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-[var(--navy)]/[0.08] flex flex-col justify-between">
+          <div>
+            <h3 className="font-display font-semibold text-sm text-[var(--navy)]">
+              Portfolio health
+            </h3>
+            <p className="text-[11px] text-[var(--navy)]/45">
+              Across {projects.length} recorded projects
             </p>
-          )}
+          </div>
+
+          <div className="relative w-full h-[150px] my-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={ringData}
+                  dataKey="value"
+                  innerRadius={50}
+                  outerRadius={66}
+                  startAngle={90}
+                  endAngle={-270}
+                  stroke="none"
+                  cornerRadius={8}
+                >
+                  {ringData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="font-display font-semibold text-xl text-[var(--navy)] tabular-nums">
+                {publishRate}%
+              </span>
+              <span className="text-[10px] text-[var(--navy)]/45">Live</span>
+            </div>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-[var(--navy)]/70">
+                <span className="w-2 h-2 rounded-full bg-blue" />
+                Published
+              </span>
+              <span className="font-medium tabular-nums">{publishedCount}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-[var(--navy)]/70">
+                <span className="w-2 h-2 rounded-full bg-blue/25" />
+                Drafts
+              </span>
+              <span className="font-medium tabular-nums">{draftCount}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2: Recent Projects (Exact project card on mobile, borderless table on desktop) + Category Bars */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7">
+          <div className="flex items-center justify-between pt-7 md:pt-0 mb-3.5 px-0.5">
+            <div>
+              <h3 className="font-display font-semibold text-sm text-[var(--navy)]">
+                Recent projects
+              </h3>
+              <p className="text-[11px] text-[var(--navy)]/45">
+                Latest portfolio builds and updates
+              </p>
+            </div>
+            <Link
+              href="/admin/projects"
+              className="text-xs text-blue font-medium inline-flex items-center gap-1 hover:underline"
+            >
+              View all
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {/* Mobile: exact project card directly on canvas (no nested wrapper card) */}
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {paginatedProjects.length > 0 ? (
+              paginatedProjects.map((p) => {
+                const tags = p.tags ?? [];
+                return (
+                  <div
+                    key={p.id}
+                    className="group shrink-0 w-52 snap-start bg-white rounded-xl border border-navy/10 overflow-hidden shadow-xs hover:border-navy/30 transition-all"
+                  >
+                    <div>
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-navy/5">
+                        {p.image_url ? (
+                          <img
+                            src={p.image_url}
+                            alt={p.title}
+                            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-navy/20">
+                            <ImageIcon className="w-7 h-7" />
+                          </div>
+                        )}
+
+                        <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-navy/90 text-white backdrop-blur-xs">
+                            {p.category}
+                          </span>
+                        </div>
+
+                        <div className="absolute left-2 right-2 bottom-2 bg-white rounded-lg shadow-md p-2 space-y-1">
+                          <div className="flex flex-col justify-between gap-1.5">
+                            <div className="flex">
+                              <span
+                                className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                                  p.status === "Published"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-amber-50 text-amber-700"
+                                }`}
+                              >
+                                {p.status === "Published" ? (
+                                  <CheckCircle2 className="w-2.5 h-2.5" />
+                                ) : (
+                                  <Clock className="w-2.5 h-2.5" />
+                                )}
+                                {p.status}
+                              </span>
+                            </div>
+                            <h3 className="font-display font-bold text-xs text-navy truncate">
+                              {p.title}
+                            </h3>
+                          </div>
+
+                          <p className="text-xs text-navy/60 line-clamp-2 leading-snug">
+                            {p.category}
+                          </p>
+
+                          {tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1 pt-0.5">
+                              {tags.slice(0, 3).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="text-[10px] bg-navy/5 text-navy/70 px-2 py-0.5 rounded-md font-medium"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-xs text-[var(--navy)]/40 text-center py-8">
+                No projects added yet.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop: borderless table inside clean panel */}
+          <div className="hidden md:block bg-white rounded-2xl p-5 border border-[var(--navy)]/[0.08]">
+            {desktopProjects.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr>
+                      <th className="pb-2.5 pr-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45">
+                        Project
+                      </th>
+                      <th className="pb-2.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45">
+                        Status
+                      </th>
+                      <th className="pb-2.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45 text-right">
+                        Category
+                      </th>
+                      <th className="pb-2.5 pl-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45 text-right">
+                        Time
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {desktopProjects.map((project) => {
+                      const isPublished = project.status === "Published";
+                      const initials = project.title
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((part) => part[0]?.toUpperCase() ?? "")
+                        .join("");
+
+                      return (
+                        <tr
+                          key={project.id}
+                          className="hover:bg-blue/[0.06] transition-colors"
+                        >
+                          <td className="py-2.5 pr-3">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-7 h-7 rounded-md overflow-hidden bg-blue/15 text-[var(--blue)] text-[10px] font-semibold shrink-0 flex items-center justify-center">
+                                {project.image_url ? (
+                                  <img
+                                    src={project.image_url}
+                                    alt={project.title}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  initials || (
+                                    <ImageIcon className="w-3.5 h-3.5" />
+                                  )
+                                )}
+                              </div>
+                              <span className="text-[13px] font-medium text-navy truncate max-w-[180px]">
+                                {project.title}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                                isPublished
+                                  ? "bg-blue/15 text-blue"
+                                  : "bg-navy/[0.06] text-navy/55"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isPublished ? "bg-blue" : "bg-blue/40"
+                                }`}
+                              />
+                              {project.status}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-xs text-[var(--navy)]/65 text-right whitespace-nowrap">
+                            {project.category}
+                          </td>
+                          <td className="py-2.5 pl-3 text-xs text-[var(--navy)]/45 text-right tabular-nums whitespace-nowrap">
+                            {formatShortDate(project.created_at)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--navy)]/40 text-center py-8">
+                No projects added yet.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Projects by category */}
+        <div className="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-[var(--navy)]/[0.08] flex flex-col justify-between">
+          <div>
+            <h3 className="font-display font-semibold text-sm text-navy">
+              Projects by category
+            </h3>
+            <p className="text-[11px] text-navy/45">
+              Distribution across active builds
+            </p>
+          </div>
+
+          <div className="space-y-4 my-4">
+            {categoryData.length > 0 ? (
+              categoryData.map((item) => {
+                const widthPct = Math.max(
+                  12,
+                  Math.round((item.count / maxCategoryCount) * 100),
+                );
+                return (
+                  <div key={item.category}>
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="flex items-center gap-2 text-navy/75 font-medium truncate">
+                        <span className="w-2 h-2 rounded-full bg-blue shrink-0" />
+                        <span className="truncate">{item.category}</span>
+                      </span>
+                      <span className="text-navy font-semibold tabular-nums ml-2">
+                        {item.count}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-blue/15 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-blue transition-all duration-300"
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-xs text-navy/40 text-center py-6">
+                No categories yet.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>
