@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import LayoutShell from "@/components/layout-shell";
-import { Inter, Lato } from "next/font/google";
+import { DM_Sans, Inter, Lato } from "next/font/google";
 
 const paperlogy = localFont({
   src: [
@@ -32,7 +32,14 @@ const paperlogy = localFont({
     },
     { path: "./fonts/Paperlogy-9Black.woff2", weight: "900", style: "normal" },
   ],
-  variable: "--font-jet",
+  variable: "--font-paperlogy",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -49,6 +56,7 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://tagelabs.vercel.app"),
   title: {
@@ -80,12 +88,6 @@ export const metadata: Metadata = {
     description: "Transforming businesses with scalable digital solutions.",
     images: ["https://tagelabs.vercel.app/og-tage.png"],
   },
-  // twitter: {
-  //   card: "summary_large_image",
-  //   title: "TageLabs",
-  //   description: "Transforming businesses with scalable digital solutions.",
-  //   images: ["/og-tage.png"],
-  // },
   icons: {
     icon: "/icon.png",
     apple: "/tagelabs.png",
@@ -103,7 +105,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${paperlogy.variable} ${inter.variable} ${lato.variable}`}
+      className={`${paperlogy.variable} ${dmSans.variable} ${inter.variable} ${lato.variable}`}
     >
       <body suppressHydrationWarning>
         <LayoutShell>{children}</LayoutShell>
@@ -111,17 +113,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-// const jet = Oxygen({
-//   subsets: ["latin"],
-//   weight: ["400", "300", "700"],
-//   variable: "--font-jet",
-//   display: "swap",
-// });
-
-// const lato = Lato({
-//   subsets: ["latin"],
-//   weight: ["100", "300", "400", "700", "900"],
-//   variable: "--font-lato",
-//   display: "swap",
-// });
