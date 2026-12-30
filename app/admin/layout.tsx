@@ -12,7 +12,7 @@ export default function AdminLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex bg-white font-body">
+    <div className="min-h-screen flex bg-white font-sans">
       <AdminSidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
@@ -21,7 +21,7 @@ export default function AdminLayout({
       />
 
       <main
-        className={`flex-1 min-h-screen transition-all bg-gray-50 duration-300 ${collapsed ? "md:pl-[72px]" : "md:pl-60"}`}
+        className={`flex-1 min-h-screen transition-all bg-gray-50 duration-300  ${collapsed ? "md:pl-[72px]" : "md:pl-60"}`}
       >
         <AdminHeader onMobileMenuToggle={() => setMobileOpen(true)} />
         <div className="p-5 md:p-9">{children}</div>
