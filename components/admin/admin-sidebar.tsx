@@ -10,9 +10,7 @@ import {
   FileText,
   ClipboardCheck,
   Newspaper,
-  Users,
   UsersRound,
-  // ArrowUpRight,
   LogOut,
   ChevronLeft,
   type LucideIcon,
@@ -76,18 +74,6 @@ function SidebarBody({
   };
 
   const footerActions: FooterAction[] = [
-    // ...(!collapsed
-    //   ? [
-    //       {
-    //         key: "site",
-    //         label: "Back to site",
-    //         href: "/",
-    //         icon: ArrowUpRight,
-    //         onClick: onLinkClick,
-    //         className: "text-white/40 hover:bg-blue/[0.08] hover:text-blue",
-    //       },
-    //     ]
-    //   : []),
     {
       key: "logout",
       label: "Sign out",
@@ -108,17 +94,17 @@ function SidebarBody({
 
   return (
     <>
-      <div className="px-5 pt-6 pb-5 border-b border-white/[0.08] shrink-0">
+      <div className="px-4 pt-3.5 pb-3 md:px-5 md:pt-6 md:pb-5 border-b border-white/[0.08] shrink-0">
         {!collapsed && (
           <img
             src="/tagelabswhite.png"
             alt="TageLabs"
-            className="h-9 w-32 object-contain"
+            className="h-7 md:h-9 w-28 md:w-32 object-contain"
           />
         )}
       </div>
 
-      <nav className="flex-1 min-h-0 overflow-hidden px-3 py-3 flex flex-col justify-between">
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2 md:px-3 md:py-3 flex flex-col gap-0.5 md:justify-between">
         {adminNavItems.map(({ label, href, icon: Icon }) => {
           const isActive = pathname === href;
           return (
@@ -126,17 +112,19 @@ function SidebarBody({
               key={href}
               href={href}
               onClick={onLinkClick}
-              className={`flex items-center gap-3 rounded-[10px] transition-all duration-200 ${
-                collapsed ? "justify-center px-3 py-2" : "px-3.5 py-2"
+              className={`flex items-center gap-2.5 md:gap-3 rounded-[10px] transition-all duration-200 shrink-0 ${
+                collapsed
+                  ? "justify-center px-3 py-2"
+                  : "px-3 py-1.5 md:px-3.5 md:py-2"
               } ${
                 isActive
                   ? "bg-white/[0.12] text-white"
                   : "text-white/55 hover:bg-white/[0.08] hover:text-white"
               }`}
             >
-              <Icon size={18} className="shrink-0" />
+              <Icon size={17} className="shrink-0" />
               {!collapsed && (
-                <span className="text-sm font-medium whitespace-nowrap">
+                <span className="text-[13px] md:text-sm font-medium whitespace-nowrap">
                   {label}
                 </span>
               )}
@@ -145,7 +133,7 @@ function SidebarBody({
         })}
       </nav>
 
-      <div className="px-3 py-3 border-t border-white/[0.08] flex flex-col gap-1.5 shrink-0">
+      <div className="px-2.5 py-2 md:px-3 md:py-3 border-t border-white/[0.08] flex flex-col gap-1 shrink-0">
         {footerActions.map(
           ({
             key,
@@ -163,7 +151,7 @@ function SidebarBody({
               </>
             );
 
-            const sharedClass = `flex items-center gap-2.5 rounded-[10px] px-3.5 py-2.5 transition-all duration-200 w-full ${
+            const sharedClass = `flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 md:px-3.5 md:py-2.5 transition-all duration-200 w-full ${
               collapsed ? "justify-center" : ""
             } ${className}`;
 
@@ -206,7 +194,7 @@ export default function AdminSidebar({
   return (
     <>
       <aside
-        className={`hidden md:flex flex-col bg-navy h-screen fixed top-0 left-0 shrink-0 overflow-hidden transition-all duration-300 ${
+        className={`hidden md:flex flex-col bg-navy h-dvh fixed top-0 left-0 shrink-0 overflow-hidden transition-all duration-300 ${
           collapsed ? "w-[72px]" : "w-60"
         }`}
       >
@@ -224,7 +212,7 @@ export default function AdminSidebar({
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-screen w-64 bg-navy z-50 flex flex-col overflow-hidden transition-transform duration-300 md:hidden ${
+        className={`fixed top-0 left-0 h-dvh w-64 bg-navy z-50 flex flex-col overflow-hidden transition-transform duration-300 md:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
