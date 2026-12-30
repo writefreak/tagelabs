@@ -16,6 +16,7 @@ import {
   LogOut,
   ChevronLeft,
   type LucideIcon,
+  UserPlus,
 } from "lucide-react";
 import { supabase } from "@/app/lib/supabase";
 
@@ -34,7 +35,7 @@ export const adminNavItems: NavItem[] = [
   { label: "CV Orders", href: "/admin/cv-orders", icon: ClipboardCheck },
   { label: "Blogs", href: "/admin/blog", icon: Newspaper },
   { label: "Team", href: "/admin/team", icon: UsersRound },
-  { label: "Users", href: "/admin/users", icon: Users },
+  { label: "Users", href: "/admin/users", icon: UserPlus },
 ];
 
 interface AdminSidebarProps {

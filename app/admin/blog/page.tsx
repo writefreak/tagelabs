@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/app/lib/supabase";
+import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -75,9 +76,9 @@ export default function BlogAdminPage() {
   });
 
   return (
-    <div className="font-body w-full max-w-6xl mx-auto py-4 sm:py-8">
+    <div className="font-body w-full max-w-6xl mx-auto py-4">
       {/* Header */}
-      <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between border-b border-navy/10 pb-5">
+      <div className="flex flex-col gap-4 pb-3 sm:flex-row sm:items-center sm:justify-between md:pb-5">
         <div>
           <h1 className="font-display font-bold text-2xl sm:text-3xl text-navy tracking-tight">
             Manage Our Blogs Here
@@ -89,11 +90,20 @@ export default function BlogAdminPage() {
         </div>
         <Link
           href="/admin/blog/new"
-          className="flex items-center justify-center gap-2 bg-navy hover:bg-blue text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs w-full sm:w-auto"
+          className="md:flex hidden items-center justify-center gap-2 bg-navy hover:bg-blue text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
           New post
         </Link>
+        <div className="md:hidden flex">
+          <Link
+            href="/admin/blog/new"
+            className="flex items-center justify-center gap-2 bg-navy hover:bg-blue text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs"
+          >
+            <Plus className="w-4 h-4" />
+            New post
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -109,32 +119,49 @@ export default function BlogAdminPage() {
       )}
 
       {/* Controls Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6 bg-white p-2.5 rounded-2xl border border-navy/10 shadow-xs">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-navy/40" />
+      <div className="flex flex-col gap-1 md:gap-2 mb-6 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:flex-1 bg-white rounded-xl border border-navy/10 shadow-xs">
+          <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-navy/40 pointer-events-none" />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search posts or slugs..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-navy/[0.02] border border-navy/10 text-xs text-navy outline-none focus:border-blue"
+            className="w-full pl-11 pr-4 py-3 rounded-full bg-transparent border-0 text-sm text-navy placeholder:text-navy/35 outline-none focus:outline-none focus:ring-0 focus:border-0"
           />
         </div>
-
-        <div className="flex items-center bg-navy/[0.03] p-1 rounded-xl border border-navy/10 shrink-0 justify-between sm:justify-start">
-          {(["All", "Published", "Draft"] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                filter === f
-                  ? "bg-navy text-white shadow-xs"
-                  : "text-navy/50 hover:text-navy"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
+        <nav className="flex items-center gap-6 py-1.5 bg-white rounded-xl border border-navy/10 shadow-xs px-2 text-xs">
+          {(["All", "Published", "Draft"] as const).map((f) => {
+            const count = posts.filter(
+              (p) =>
+                f === "All" || (f === "Published" ? p.published : !p.published),
+            ).length;
+            const active = filter === f;
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`relative isolate px-3 py-2 rounded-md transition-colors ${
+                  active
+                    ? "text-navy font-semibold"
+                    : "text-navy/50 hover:text-navy"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="blog-filter-indicator"
+                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                    className="absolute inset-0 -z-10 rounded-md bg-navy/[0.07]"
+                  />
+                )}
+                {f}
+                <span className="ml-1.5 tabular-nums text-navy/40">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {/* Grid Display */}
@@ -149,7 +176,7 @@ export default function BlogAdminPage() {
           No posts found.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {filtered.map((post) => (
             <div
               key={post.id}
