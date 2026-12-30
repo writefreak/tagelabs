@@ -289,7 +289,7 @@ export default function AdminDashboard() {
             <p className="font-display font-semibold text-2xl sm:text-[28px] text-[var(--navy)] leading-none tabular-nums">
               {value}
             </p>
-            <p className="text-[11px] text-blue font-medium mt-2">{change}</p>
+            <p className="text-[11px] text-navy font-medium mt-2">{change}</p>
           </Link>
         ))}
       </div>

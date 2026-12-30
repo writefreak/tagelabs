@@ -10,7 +10,6 @@ import {
   FileText,
   Pencil,
   Trash2,
-  Loader2,
   CheckCircle2,
   Clock,
   Search,
@@ -29,6 +28,38 @@ type BlogPost = {
   created_at: string;
   updated_at: string;
 };
+
+function BlogAdminSkeleton() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex flex-col justify-between w-full shadow-xs border bg-white border-navy/10 rounded-2xl overflow-hidden animate-pulse"
+        >
+          <div>
+            <div className="aspect-[16/8] p-2 w-full">
+              <div className="h-full w-full rounded-xl bg-navy/[0.08]" />
+            </div>
+
+            <div className="flex flex-col gap-2 p-4">
+              <div className="h-5 w-4/5 rounded-md bg-navy/[0.1]" />
+              <div className="h-3.5 w-2/5 rounded-md bg-navy/[0.06]" />
+            </div>
+          </div>
+
+          <div className="px-4 py-3 bg-navy/[0.01] border-t border-navy/10 flex items-center justify-between">
+            <div className="h-3.5 w-24 rounded-md bg-navy/[0.07]" />
+            <div className="flex items-center gap-1.5">
+              <div className="w-8 h-8 rounded-lg bg-navy/[0.07]" />
+              <div className="w-8 h-8 rounded-lg bg-navy/[0.07]" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function BlogAdminPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -166,10 +197,7 @@ export default function BlogAdminPage() {
 
       {/* Grid Display */}
       {loading ? (
-        <div className="flex items-center justify-center py-16 gap-3 text-navy/50 text-xs bg-white rounded-2xl border border-navy/10">
-          <Loader2 className="w-4 h-4 animate-spin text-blue" />
-          Loading posts...
-        </div>
+        <BlogAdminSkeleton />
       ) : filtered.length === 0 ? (
         <div className="py-16 text-center bg-white rounded-2xl border border-navy/10 text-navy/40 text-xs flex flex-col items-center gap-2">
           <FileText className="w-8 h-8 opacity-30" />

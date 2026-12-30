@@ -135,7 +135,7 @@ export default function AdminHeader({
     fetchUser();
   }, []);
 
-  // Re-checks on every page change, so the dot clears after moderating
+  // Re-checks on every page change, so the badge clears after moderating
   useEffect(() => {
     let active = true;
 
@@ -143,7 +143,7 @@ export default function AdminHeader({
       const { count, error } = await supabase
         .from("reviews")
         .select("*", { count: "exact", head: true })
-        .eq("status", "pending"); // match this to your reviews table
+        .eq("approved", false);
 
       if (!active) return;
       if (error) console.error("Pending reviews check failed:", error);
@@ -360,7 +360,7 @@ export default function AdminHeader({
       href: undefined,
       onClick: () => setLogoutDialogOpen(true),
       className: "hidden md:flex",
-      showBadge: false,
+      badgeCount: 0,
     },
     {
       key: "invite",
@@ -370,7 +370,7 @@ export default function AdminHeader({
       href: "/admin/users",
       onClick: onInviteClick,
       className: "hidden sm:flex",
-      showBadge: false,
+      badgeCount: 0,
     },
     {
       key: "notifications",
@@ -383,7 +383,7 @@ export default function AdminHeader({
       href: "/admin/reviews",
       onClick: onNotificationsClick,
       className: "",
-      showBadge: pendingReviews > 0,
+      badgeCount: pendingReviews,
     },
   ];
 
@@ -439,7 +439,7 @@ export default function AdminHeader({
             </div>
 
             {searchOpen && (
-              <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-80 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-md border border-neutral-200 bg-white py-1 shadow-md">
+              <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-80 overflow-y-auto rounded-md border border-neutral-200 bg-white py-1 shadow-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {searching && (
                   <div className="flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-400">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -466,7 +466,7 @@ export default function AdminHeader({
                           {item.subtitle}
                         </p>
                       </div>
-                      <span className="hidden sm:inline-block shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600">
+                      <span className="hidden shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 sm:inline-block">
                         {item.type}
                       </span>
                     </button>
@@ -492,13 +492,15 @@ export default function AdminHeader({
               href,
               onClick,
               className,
-              showBadge,
+              badgeCount,
             }) => {
               const content = (
                 <>
                   <Icon className="h-5 w-5 stroke-[1.5]" />
-                  {showBadge && (
-                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-neutral-700" />
+                  {badgeCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white">
+                      {badgeCount > 99 ? "99+" : badgeCount}
+                    </span>
                   )}
                 </>
               );
