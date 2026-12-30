@@ -4,12 +4,14 @@ import Link from "next/link";
 import { supabase } from "@/app/lib/supabase";
 import {
   FolderKanban,
-  FileText,
-  Mail,
+  Newspaper,
   Users,
-  Loader2,
   ChevronRight,
   TrendingUp,
+  UserStar,
+  Sparkles,
+  type LucideIcon,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -21,14 +23,6 @@ import {
   CartesianGrid,
 } from "recharts";
 
-type BlogPost = {
-  id: string;
-  title: string;
-  cover_image_url?: string | null;
-  published: boolean;
-  created_at: string;
-};
-
 type Project = {
   id: string;
   title: string;
@@ -38,40 +32,140 @@ type Project = {
   created_at: string;
 };
 
-const FALLBACK_BLOG_IMAGE =
-  "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=300&q=80";
+type ChartPoint = {
+  month: string;
+  Total: number;
+  Published: number;
+};
 
-/* Fixed Mobile-Safe Area Component */
+type StatCard = {
+  label: string;
+  value: number;
+  change: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+const CHART_SERIES = [
+  {
+    key: "Total",
+    label: "Total Projects",
+    color: "#2563EB",
+    gradId: "colorTotal",
+  },
+  {
+    key: "Published",
+    label: "Published",
+    color: "#10B981",
+    gradId: "colorPublished",
+  },
+] as const;
+
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+function formatShortDate(iso: string, includeYear = false) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(includeYear ? { year: "numeric" } : {}),
+  });
+}
+
+function buildChartData(projects: Project[]): ChartPoint[] {
+  const monthsMap = new Map<string, ChartPoint>();
+  const now = new Date();
+
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const month = d.toLocaleDateString("en-US", { month: "short" });
+    monthsMap.set(key, { month, Total: 0, Published: 0 });
+  }
+
+  for (const project of projects) {
+    const d = new Date(project.created_at);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const current = monthsMap.get(key);
+    if (!current) continue;
+    current.Total += 1;
+    if (project.status === "Published") current.Published += 1;
+  }
+
+  return Array.from(monthsMap.values());
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="font-body min-h-screen px-2 md:px-0 animate-pulse">
+      <div className="mb-4 sm:mb-6 md:mb-4 px-1 sm:px-0">
+        <div className="h-7 sm:h-8 md:h-9 w-40 rounded-lg bg-navy/10" />
+        <div className="h-4 w-64 rounded-md bg-navy/5 mt-2" />
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-2 pb-5 md:pb-7">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-navy/[0.07]"
+          >
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-navy/10 mb-2 sm:mb-3" />
+            <div className="h-7 sm:h-8 md:h-8 w-14 rounded-md bg-navy/10" />
+            <div className="h-3.5 w-24 rounded-md bg-navy/5 mt-2" />
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white rounded-xl sm:rounded-2xl p-4 border border-navy/10 mb-6 sm:mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <div className="h-4 w-44 rounded-md bg-navy/10" />
+            <div className="h-3 w-56 rounded-md bg-navy/5 mt-1.5" />
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="h-3 w-20 rounded-md bg-navy/10" />
+            <div className="h-3 w-16 rounded-md bg-navy/10" />
+          </div>
+        </div>
+        <div className="w-full h-[220px] sm:h-[280px] rounded-xl bg-navy/[0.05]" />
+      </div>
+
+      <div className="pt-4">
+        <div className="flex items-center justify-between mb-3 sm:mb-5">
+          <div>
+            <div className="h-4 w-32 rounded-md bg-navy/10" />
+            <div className="h-3 w-44 rounded-md bg-navy/5 mt-1.5" />
+          </div>
+          <div className="h-3.5 w-16 rounded-md bg-navy/10" />
+        </div>
+
+        <div className="flex flex-col gap-2 sm:gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-navy/5 bg-white"
+            >
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-md sm:rounded-lg bg-navy/10 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="h-3.5 w-40 rounded-md bg-navy/10" />
+                <div className="h-3 w-24 rounded-md bg-navy/5 mt-1.5" />
+              </div>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <div className="h-5 w-16 rounded-full bg-navy/10" />
+                <div className="h-3 w-10 rounded-md bg-navy/5" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectsChart({ projects }: { projects: Project[] }) {
-  const chartData = useMemo(() => {
-    const monthsMap = new Map<
-      string,
-      { month: string; Total: number; Published: number }
-    >();
-    const now = new Date();
-
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const key = `${d.getFullYear()}-${d.getMonth()}`;
-      const month = d.toLocaleDateString("en-US", { month: "short" });
-      monthsMap.set(key, { month, Total: 0, Published: 0 });
-    }
-
-    projects.forEach((p) => {
-      const d = new Date(p.created_at);
-      const key = `${d.getFullYear()}-${d.getMonth()}`;
-      if (monthsMap.has(key)) {
-        const current = monthsMap.get(key)!;
-        current.Total += 1;
-        if (p.status === "Published") current.Published += 1;
-      }
-    });
-
-    return Array.from(monthsMap.values());
-  }, [projects]);
+  const chartData = useMemo(() => buildChartData(projects), [projects]);
 
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-navy/10 shadow-2xs mb-6 sm:mb-8">
+    <div className="bg-white rounded-xl sm:rounded-2xl p-4 border border-navy/10 shadow-2xs mb-6 sm:mb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <h3 className="font-display font-semibold text-sm sm:text-base text-navy flex items-center gap-2">
@@ -83,20 +177,19 @@ function ProjectsChart({ projects }: { projects: Project[] }) {
           </p>
         </div>
 
-        {/* Legend */}
         <div className="flex items-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-medium text-navy/60">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-blue inline-block" />
-            <span>Total Projects</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 inline-block" />
-            <span>Published</span>
-          </div>
+          {CHART_SERIES.map(({ key, label, color }) => (
+            <div key={key} className="flex items-center gap-1.5">
+              <span
+                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full inline-block"
+                style={{ backgroundColor: color }}
+              />
+              <span>{label}</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Explicit Height Container so Recharts Never Collapses to 0px */}
       <div className="w-full h-[220px] sm:h-[280px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
@@ -104,14 +197,19 @@ function ProjectsChart({ projects }: { projects: Project[] }) {
             margin={{ top: 10, right: 10, left: -25, bottom: 0 }}
           >
             <defs>
-              <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#2563EB" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
-              </linearGradient>
-              <linearGradient id="colorPublished" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
-              </linearGradient>
+              {CHART_SERIES.map(({ gradId, color }) => (
+                <linearGradient
+                  key={gradId}
+                  id={gradId}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="5%" stopColor={color} stopOpacity={0.35} />
+                  <stop offset="95%" stopColor={color} stopOpacity={0.0} />
+                </linearGradient>
+              ))}
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
@@ -142,323 +240,218 @@ function ProjectsChart({ projects }: { projects: Project[] }) {
               }}
               itemStyle={{ color: "#fff" }}
             />
-            <Area
-              type="monotone"
-              dataKey="Total"
-              stroke="#2563EB"
-              strokeWidth={2}
-              fillOpacity={1}
-              fill="url(#colorTotal)"
-            />
-            <Area
-              type="monotone"
-              dataKey="Published"
-              stroke="#10B981"
-              strokeWidth={2}
-              fillOpacity={1}
-              fill="url(#colorPublished)"
-            />
+            {CHART_SERIES.map(({ key, color, gradId }) => (
+              <Area
+                key={key}
+                type="monotone"
+                dataKey={key}
+                stroke={color}
+                strokeWidth={2}
+                fillOpacity={1}
+                fill={`url(#${gradId})`}
+              />
+            ))}
           </AreaChart>
         </ResponsiveContainer>
       </div>
     </div>
   );
 }
+
 export default function AdminDashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [blogCount, setBlogCount] = useState(0);
+  const [recentReviewsCount, setRecentReviewsCount] = useState(0);
   const [userCount, setUserCount] = useState(0);
-  const [cvOrders, setCvOrders] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     async function fetchAll() {
+      const thirtyDaysAgo = new Date(Date.now() - THIRTY_DAYS_MS).toISOString();
+
       const [
         { data: p },
-        { data: b },
-        { count: unreadMsgs },
+        { count: blogs },
+        { count: reviews },
         { count: users },
-        { count: orders },
       ] = await Promise.all([
         supabase
           .from("projects")
           .select("id, title, category, status, image_url, created_at")
           .order("created_at", { ascending: false }),
+        supabase.from("blog_posts").select("*", { count: "exact", head: true }),
         supabase
-          .from("blog_posts")
-          .select("id, title, cover_image_url, published, created_at")
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("contacts")
+          .from("reviews")
           .select("*", { count: "exact", head: true })
-          .eq("read", false),
+          .gte("created_at", thirtyDaysAgo),
         supabase.from("profiles").select("*", { count: "exact", head: true }),
-        supabase.from("cv_orders").select("*", { count: "exact", head: true }),
       ]);
 
+      if (!active) return;
+
       setProjects(p ?? []);
-      setBlogs(b ?? []);
-      setUnreadCount(unreadMsgs ?? 0);
+      setBlogCount(blogs ?? 0);
+      setRecentReviewsCount(reviews ?? 0);
       setUserCount(users ?? 0);
-      setCvOrders(orders ?? 0);
       setLoading(false);
     }
+
     fetchAll();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const publishedProjects = projects.filter(
-    (p) => p.status === "Published",
-  ).length;
+  const publishedProjects = useMemo(
+    () => projects.filter((p) => p.status === "Published").length,
+    [projects],
+  );
 
-  const stats = [
+  const stats: StatCard[] = [
     {
       label: "Total Projects",
       value: projects.length,
       change: `${publishedProjects} published`,
       href: "/admin/projects",
-      iconBg: "bg-blue/10",
-      iconColor: "text-blue",
-      icon: <FolderKanban className="w-4 h-4 sm:w-5 sm:h-5" />,
+      icon: FolderKanban,
     },
     {
-      label: "CV Orders",
-      value: cvOrders,
-      change: "All time orders",
-      href: "/admin/cv-orders",
-      iconBg: "bg-blue/10",
-      iconColor: "text-blue",
-      icon: <FileText className="w-4 h-4 sm:w-5 sm:h-5" />,
+      label: "Total Blogs",
+      value: blogCount,
+      change: "All time posts",
+      href: "/admin/blog",
+      icon: Newspaper,
     },
     {
-      label: "Unread Messages",
-      value: unreadCount,
-      change: unreadCount > 0 ? "Needs attention" : "All caught up ✓",
-      href: "/admin/contacts",
-      iconBg: "bg-red-100",
-      iconColor: "text-red-400",
-      icon: <Mail className="w-4 h-4 sm:w-5 sm:h-5" />,
+      label: "Recent Reviews",
+      value: recentReviewsCount,
+      change: "Last 30 days",
+      href: "/admin/reviews",
+      icon: UserStar,
     },
     {
       label: "Admin Users",
       value: userCount,
       change: "Registered admins",
       href: "/admin/users",
-      iconBg: "bg-green-100",
-      iconColor: "text-green-500",
-      icon: <Users className="w-4 h-4 sm:w-5 sm:h-5" />,
+      icon: Users,
     },
   ];
 
+  const recentProjects = projects.slice(0, 6);
+
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64 gap-2 text-navy/40 text-sm min-h-screen bg-white">
-        <Loader2 className="w-4 h-4 animate-spin" />
-        Loading dashboard...
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (
-    <div className="font-body max-w-[1200px] mx-auto min-h-screen bg-white px-2 md:px-6">
-      {/* Header */}
-      <div className="mb-4 sm:mb-6 md:mb-8 px-1 sm:px-0">
+    <div className="font-body min-h-screen px-2 md:px-0">
+      <div className="mb-4 sm:mb-6 md:mb-4 px-1 sm:px-0">
         <h2 className="font-display font-bold text-xl sm:text-2xl md:text-3xl text-navy">
           Dashboard
         </h2>
         <p className="text-navy/50 text-xs sm:text-sm mt-0.5">
-          Here's what's happening with TageLabs today.
+          Here&apos;s what&apos;s happening with TageLabs today.
         </p>
       </div>
 
-      {/* Stats Cards Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-5 sm:mb-6 md:mb-9">
-        {stats.map((stat) => (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-2 pb-5 md:pb-7">
+        {stats.map(({ label, value, href, icon: Icon }) => (
           <Link
-            key={stat.label}
-            href={stat.href}
+            key={label}
+            href={href}
             className="bg-white shadow-sm rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-navy/[0.07] shadow-2xs hover:shadow-md transition-all duration-200 block"
           >
-            <div
-              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl ${stat.iconBg} ${stat.iconColor} flex items-center justify-center mb-2 sm:mb-3`}
-            >
-              {stat.icon}
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue/10 text-blue flex items-center justify-center mb-2 sm:mb-3">
+              <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <p className="font-display font-bold text-xl sm:text-2xl md:text-[32px] text-navy leading-none">
-              {stat.value}
+              {value}
             </p>
             <p className="text-navy/60 text-[11px] sm:text-[13px] font-medium mt-1.5 truncate">
-              {stat.label}
-            </p>
-            <p
-              className={`text-[10px] sm:text-xs mt-1 sm:mt-2 font-medium truncate ${
-                stat.label === "Unread Messages" && unreadCount > 0
-                  ? "text-red-400"
-                  : "text-navy/40"
-              }`}
-            >
-              {stat.change}
+              {label}
             </p>
           </Link>
         ))}
       </div>
 
-      {/* Area Chart Component */}
       <ProjectsChart projects={projects} />
 
-      {/* Responsive Two Columns for Blogs & Projects */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {/* Recent Blogs */}
-        <div className="bg-white shadow-sm border border-navy/10 p-3 rounded-2xl pt-4 flex flex-col justify-between">
+      <div className="pt-4">
+        <div className="flex items-center justify-between mb-3 sm:mb-5">
           <div>
-            <div className="flex items-center justify-between mb-3 sm:mb-5">
-              <div>
-                <h3 className="font-display font-semibold text-sm sm:text-base text-navy">
-                  Recent Blogs
-                </h3>
-                <p className="text-[10px] sm:text-xs text-navy/40">
-                  Latest editorial posts and insights
-                </p>
-              </div>
-              <Link
-                href="/admin/blog"
-                className="text-xs flex items-center gap-1 text-blue font-medium hover:underline shrink-0"
-              >
-                View all
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="flex flex-col gap-2 sm:gap-3">
-              {blogs.slice(0, 4).map((b) => {
-                const blogImg = b.cover_image_url || FALLBACK_BLOG_IMAGE;
-                return (
-                  <div
-                    key={b.id}
-                    className="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-navy/5 hover:border-navy/15 bg-white transition-all duration-200"
-                  >
-                    <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-md sm:rounded-lg overflow-hidden bg-navy/5 shrink-0">
-                      <img
-                        src={blogImg}
-                        alt={b.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-
-                    <div className="flex-1 min-w-0 pr-1">
-                      <p className="text-xs sm:text-[13px] font-semibold text-navy truncate leading-snug">
-                        {b.title}
-                      </p>
-                      <p className="text-[10px] sm:text-[11px] text-navy/40 mt-0.5">
-                        {new Date(b.created_at).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0">
-                      <span
-                        className={`text-[9px] sm:text-[11px] font-semibold px-2 py-0.5 sm:py-1 rounded-full ${
-                          b.published
-                            ? "bg-emerald-50 text-emerald-600 border border-emerald-200/50"
-                            : "bg-amber-50 text-amber-600 border border-amber-200/50"
-                        }`}
-                      >
-                        {b.published ? "Published" : "Draft"}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {blogs.length === 0 && (
-                <p className="text-xs sm:text-sm text-navy/35 text-center py-6">
-                  No blogs published yet.
-                </p>
-              )}
-            </div>
+            <h3 className="font-display font-semibold text-sm sm:text-base text-navy">
+              Recent Projects
+            </h3>
+            <p className="text-[10px] sm:text-xs text-navy/40">
+              Portfolio builds and updates
+            </p>
           </div>
+          <Link
+            href="/admin/projects"
+            className="text-xs flex items-center gap-1 text-blue font-medium hover:underline shrink-0"
+          >
+            View all
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
 
-        {/* Recent Projects */}
-        <div className="bg-white shadow-sm pt-4 border border-navy/10 p-3 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3 sm:mb-5">
-              <div>
-                <h3 className="font-display font-semibold text-sm sm:text-base text-navy">
-                  Recent Projects
-                </h3>
-                <p className="text-[10px] sm:text-xs text-navy/40">
-                  Portfolio builds and updates
-                </p>
-              </div>
-              <Link
-                href="/admin/projects"
-                className="text-xs flex items-center gap-1 text-blue font-medium hover:underline shrink-0"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {recentProjects.map((project) => {
+            const isPublished = project.status === "Published";
+            return (
+              <div
+                key={project.id}
+                className="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-navy/5 hover:border-navy/15 bg-white transition-all duration-200"
               >
-                View all
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="flex flex-col gap-2 sm:gap-3">
-              {projects.slice(0, 4).map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-navy/5 hover:border-navy/15 bg-white transition-all duration-200"
-                >
-                  <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-md sm:rounded-lg overflow-hidden bg-navy/5 shrink-0 flex items-center justify-center">
-                    {p.image_url ? (
-                      <img
-                        src={p.image_url}
-                        alt={p.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-blue/10 text-blue font-semibold flex items-center justify-center text-xs">
-                        ✦
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0 pr-1">
-                    <p className="text-xs sm:text-[13px] font-semibold text-navy truncate leading-snug">
-                      {p.title}
-                    </p>
-                    <p className="text-[10px] sm:text-[11px] text-navy/40 mt-0.5 truncate">
-                      {p.category}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col items-end gap-0.5 shrink-0">
-                    <span
-                      className={`text-[9px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                        p.status === "Published"
-                          ? "bg-emerald-50 text-emerald-600 border border-emerald-200/50"
-                          : "bg-red-50 text-red-500 border border-red-200/50"
-                      }`}
-                    >
-                      {p.status}
-                    </span>
-                    <span className="text-[9px] sm:text-[11px] text-navy/35">
-                      {new Date(p.created_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </div>
+                <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-md sm:rounded-lg overflow-hidden bg-navy/5 shrink-0 flex items-center justify-center">
+                  {project.image_url ? (
+                    <img
+                      src={project.image_url}
+                      alt={project.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-blue/10 text-blue flex items-center justify-center">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                  )}
                 </div>
-              ))}
 
-              {projects.length === 0 && (
-                <p className="text-xs sm:text-sm text-navy/35 text-center py-6">
-                  No projects added yet.
-                </p>
-              )}
-            </div>
-          </div>
+                <div className="flex-1 min-w-0 pr-1">
+                  <p className="text-xs sm:text-[13px] font-semibold text-navy truncate leading-snug">
+                    {project.title}
+                  </p>
+                  <p className="text-[10px] sm:text-[11px] text-navy/40 mt-0.5 truncate">
+                    {project.category}
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-end gap-0.5 shrink-0">
+                  <span
+                    className={`text-[9px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                      isPublished
+                        ? "bg-emerald-50 text-emerald-600 border border-emerald-200/50"
+                        : "bg-red-50 text-red-500 border border-red-200/50"
+                    }`}
+                  >
+                    {project.status}
+                  </span>
+                  <span className="text-[9px] sm:text-[11px] text-navy/35">
+                    {formatShortDate(project.created_at)}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+
+          {recentProjects.length === 0 && (
+            <p className="text-xs sm:text-sm text-navy/35 text-center py-6">
+              No projects added yet.
+            </p>
+          )}
         </div>
       </div>
     </div>
