@@ -532,90 +532,87 @@ export default function AdminDashboard() {
               </p>
             )}
           </div>
-
           {/* Desktop: borderless table inside clean panel */}
-          <div className="hidden md:block bg-white rounded-2xl p-5 border border-[var(--navy)]/[0.08]">
+          <div className="hidden md:block bg-white rounded-2xl p-5 border border-[var(--navy)]/[0.08] min-w-0">
             {desktopProjects.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="pb-2.5 pr-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45">
-                        Project
-                      </th>
-                      <th className="pb-2.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45">
-                        Status
-                      </th>
-                      <th className="pb-2.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45 text-right">
-                        Category
-                      </th>
-                      <th className="pb-2.5 pl-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45 text-right">
-                        Time
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {desktopProjects.map((project) => {
-                      const isPublished = project.status === "Published";
-                      const initials = project.title
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((part) => part[0]?.toUpperCase() ?? "")
-                        .join("");
+              <table className="w-full table-fixed text-left border-collapse">
+                <thead>
+                  <tr>
+                    <th className="w-[42%] pb-2.5 pr-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45">
+                      Project
+                    </th>
+                    <th className="w-[22%] pb-2.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45">
+                      Status
+                    </th>
+                    <th className="w-[22%] pb-2.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45 text-right">
+                      Category
+                    </th>
+                    <th className="w-[14%] pb-2.5 pl-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--navy)]/45 text-right">
+                      Time
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {desktopProjects.map((project) => {
+                    const isPublished = project.status === "Published";
+                    const initials = project.title
+                      .split(" ")
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase() ?? "")
+                      .join("");
 
-                      return (
-                        <tr
-                          key={project.id}
-                          className="hover:bg-blue/[0.06] transition-colors"
-                        >
-                          <td className="py-2.5 pr-3">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-md overflow-hidden bg-blue/15 text-[var(--blue)] text-[10px] font-semibold shrink-0 flex items-center justify-center">
-                                {project.image_url ? (
-                                  <img
-                                    src={project.image_url}
-                                    alt={project.title}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  initials || (
-                                    <ImageIcon className="w-3.5 h-3.5" />
-                                  )
-                                )}
-                              </div>
-                              <span className="text-[13px] font-medium text-navy truncate max-w-[180px]">
-                                {project.title}
-                              </span>
+                    return (
+                      <tr
+                        key={project.id}
+                        className="hover:bg-blue/[0.06] transition-colors"
+                      >
+                        <td className="py-2.5 pr-3 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-7 h-7 rounded-md overflow-hidden bg-blue/15 text-[var(--blue)] text-[10px] font-semibold shrink-0 flex items-center justify-center">
+                              {project.image_url ? (
+                                <img
+                                  src={project.image_url}
+                                  alt={project.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                initials || (
+                                  <ImageIcon className="w-3.5 h-3.5" />
+                                )
+                              )}
                             </div>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full ${
-                                isPublished
-                                  ? "bg-blue/15 text-blue"
-                                  : "bg-navy/[0.06] text-navy/55"
-                              }`}
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  isPublished ? "bg-blue" : "bg-blue/40"
-                                }`}
-                              />
-                              {project.status}
+                            <span className="text-[13px] font-medium text-navy truncate">
+                              {project.title}
                             </span>
-                          </td>
-                          <td className="py-2.5 px-3 text-xs text-[var(--navy)]/65 text-right whitespace-nowrap">
-                            {project.category}
-                          </td>
-                          <td className="py-2.5 pl-3 text-xs text-[var(--navy)]/45 text-right tabular-nums whitespace-nowrap">
-                            {formatShortDate(project.created_at)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${
+                              isPublished
+                                ? "bg-blue/15 text-blue"
+                                : "bg-navy/[0.06] text-navy/55"
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                isPublished ? "bg-blue" : "bg-blue/40"
+                              }`}
+                            />
+                            {project.status}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-xs text-[var(--navy)]/65 text-right truncate">
+                          {project.category}
+                        </td>
+                        <td className="py-2.5 pl-3 text-xs text-[var(--navy)]/45 text-right tabular-nums whitespace-nowrap">
+                          {formatShortDate(project.created_at)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             ) : (
               <p className="text-xs text-[var(--navy)]/40 text-center py-8">
                 No projects added yet.

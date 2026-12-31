@@ -94,17 +94,17 @@ function SidebarBody({
 
   return (
     <>
-      <div className="px-4 pt-3.5 pb-3 md:px-5 md:pt-6 md:pb-5 border-b border-white/[0.08] shrink-0">
+      <div className="px-4 pt-3 pb-2.5 md:px-5 md:pt-4 md:pb-3.5 border-b border-white/[0.08] shrink-0 overflow-hidden">
         {!collapsed && (
           <img
             src="/tagelabswhite.png"
             alt="TageLabs"
-            className="h-7 md:h-9 w-28 md:w-32 object-contain"
+            className="h-9 md:h-10 max-w-full w-auto object-contain object-left"
           />
         )}
       </div>
 
-      <nav className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2 md:px-3 md:py-3 flex flex-col gap-0.5 md:justify-between">
+      <nav className="flex-1 min-h-0 px-2.5 py-2 md:px-3 md:py-2.5 flex flex-col gap-1.5 md:gap-0.5 overflow-y-auto md:overflow-visible">
         {adminNavItems.map(({ label, href, icon: Icon }) => {
           const isActive = pathname === href;
           return (
@@ -112,19 +112,19 @@ function SidebarBody({
               key={href}
               href={href}
               onClick={onLinkClick}
-              className={`flex items-center gap-2.5 md:gap-3 rounded-[10px] transition-all duration-200 shrink-0 ${
+              className={`flex items-center gap-3 rounded-[10px] transition-all duration-200 shrink-0 ${
                 collapsed
                   ? "justify-center px-3 py-2"
-                  : "px-3 py-1.5 md:px-3.5 md:py-2"
+                  : "px-3.5 py-2 md:px-3.5 md:py-1.5"
               } ${
                 isActive
                   ? "bg-white/[0.12] text-white"
                   : "text-white/55 hover:bg-white/[0.08] hover:text-white"
               }`}
             >
-              <Icon size={17} className="shrink-0" />
+              <Icon size={18} className="shrink-0 md:w-[17px] md:h-[17px]" />
               {!collapsed && (
-                <span className="text-[13px] md:text-sm font-medium whitespace-nowrap">
+                <span className="text-sm font-medium whitespace-nowrap">
                   {label}
                 </span>
               )}
@@ -133,7 +133,7 @@ function SidebarBody({
         })}
       </nav>
 
-      <div className="px-2.5 py-2 md:px-3 md:py-3 border-t border-white/[0.08] flex flex-col gap-1 shrink-0">
+      <div className="px-2.5 py-2 md:px-3 md:py-2 border-t border-white/[0.08] flex flex-col gap-1 shrink-0">
         {footerActions.map(
           ({
             key,
@@ -146,12 +146,17 @@ function SidebarBody({
           }) => {
             const content = (
               <>
-                <Icon size={16} className={`shrink-0 ${iconClassName ?? ""}`} />
-                {!collapsed && <span className="text-[13px]">{label}</span>}
+                <Icon
+                  size={17}
+                  className={`shrink-0 md:w-4 md:h-4 ${iconClassName ?? ""}`}
+                />
+                {!collapsed && (
+                  <span className="text-sm md:text-[13px]">{label}</span>
+                )}
               </>
             );
 
-            const sharedClass = `flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 md:px-3.5 md:py-2.5 transition-all duration-200 w-full ${
+            const sharedClass = `flex items-center gap-2.5 rounded-[10px] px-3.5 py-2 md:px-3.5 md:py-2 transition-all duration-200 w-full ${
               collapsed ? "justify-center" : ""
             } ${className}`;
 

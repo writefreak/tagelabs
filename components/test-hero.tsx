@@ -172,7 +172,7 @@ export default function TestHero() {
                 duration: 0.75,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="max-w-sm text-left font-sans text-sm leading-relaxed text-neutral-600"
+              className="max-w-sm text-left font-body text-sm leading-relaxed text-neutral-600"
             >
               At Tagelabs, we design, build, and scale digital experiences that
               turn ambitious ideas into measurable business growth.

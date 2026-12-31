@@ -213,7 +213,7 @@ function AboutCardPanel({
             <h3 className="font-display text-2xl font-medium tracking-tight text-white sm:text-3xl">
               {card.title}
             </h3>
-            <p className="mt-3.5 font-sans text-xs leading-relaxed text-neutral-100 md:text-sm">
+            <p className="mt-3.5 font-body text-xs leading-relaxed text-neutral-100 md:text-sm">
               {card.description}
             </p>
           </div>
@@ -223,7 +223,7 @@ function AboutCardPanel({
             <div className="mt-8 grid grid-cols-2 gap-6">
               {card.stats?.map((stat, i) => (
                 <div key={stat.label} className="flex flex-col">
-                  <span className="font-sans text-[11px] font-semibold uppercase text-neutral-200">
+                  <span className="font-body text-[11px] font-semibold uppercase text-neutral-200">
                     {stat.label}
                   </span>
                   <div className="mt-2">
@@ -308,7 +308,7 @@ export default function About() {
                   <h2 className="font-display block w-full pt-2 text-3xl leading-tight font-semibold tracking-tight text-navy opacity-100 md:text-5xl">
                     About Us
                   </h2>
-                  <p className="mt-4 max-w-md font-sans text-xs leading-relaxed text-neutral-700 opacity-100 md:text-sm">
+                  <p className="mt-4 max-w-md font-body text-xs leading-relaxed text-neutral-700 opacity-100 md:text-sm">
                     From strategy to execution, we pair technical depth and
                     design clarity to build lasting digital products for
                     ambitious teams and creators in Nigeria and beyond.
@@ -331,7 +331,7 @@ export default function About() {
 
                   <motion.p
                     variants={desktopLeftItem}
-                    className="mt-5 max-w-md font-sans text-xs leading-relaxed text-neutral-700 md:text-sm"
+                    className="mt-5 max-w-md font-body text-xs leading-relaxed text-neutral-700 md:text-sm"
                   >
                     From strategy to execution, we pair technical depth and
                     design clarity to build lasting digital products for

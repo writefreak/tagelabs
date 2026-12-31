@@ -75,7 +75,7 @@ function TimelineItem({
         <h3 className="font-display text-base font-semibold text-white md:text-xl">
           {service.title}
         </h3>
-        <p className="mt-3 font-sans text-xs leading-relaxed text-white/70 md:text-sm">
+        <p className="mt-3 font-body text-xs leading-relaxed text-white/70 md:text-sm">
           {service.description}
         </p>
       </motion.div>
@@ -131,7 +131,7 @@ export default function Services() {
             Explore our services
           </h2>
 
-          <p className="mx-auto mt-5 max-w-xl font-sans text-xs leading-relaxed text-white/70 md:text-sm">
+          <p className="mx-auto mt-5 max-w-xl font-body text-xs leading-relaxed text-white/70 md:text-sm">
             Whether the need is a single landing page, a portfolio or an entire
             digital revamp, TageLabs meets you where you are, thinks with you,
             and builds for the long game.
