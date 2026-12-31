@@ -115,7 +115,7 @@ export default function BlogPostClient({
                     {section.heading}
                   </h2>
                 )}
-                <p className="font-sans text-navy/70 text-sm md:text-base leading-relaxed whitespace-pre-line">
+                <p className="font-body text-navy/70 text-sm md:text-base leading-relaxed whitespace-pre-line">
                   {section.body}
                 </p>
               </div>
